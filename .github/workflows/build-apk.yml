@@ -5,6 +5,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Ekstrak kode sumber (tertanam di berkas ini)
         run: |
           mkdir -p src && cd src
