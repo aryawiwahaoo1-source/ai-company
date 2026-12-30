@@ -237,6 +237,9 @@ window.YouTubeModule = YouTubeModule;
         <label style="display:block;font-size:12px;color:#8b97a6;margin-bottom:4px;">Pilih File Video (.mp4)</label>
         <input id="yt-file-input" type="file" accept="video/mp4,video/*" style="width:100%;padding:6px;background:#0f1318;border:1px solid #2a3340;border-radius:8px;color:#e8edf3;" />
       </div>
+            <div style="margin-bottom:8px;">
+        <input id="yt-token-input" type="text" placeholder="Tempel token ya29... atau URL di sini" style="width:100%;padding:8px;background:#0f1318;border:1px solid #2a3340;border-radius:8px;color:#e8edf3;box-sizing:border-box;" />
+      </div>
       <button id="yt-btn-upload" style="width:100%;background:#2fbf71;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:600;margin-top:4px;">Upload Otomatis (Metadata dari Proyek)</button>
       <div id="yt-ui-log" style="margin-top:8px;font-size:12px;color:#8b97a6;white-space:pre-wrap;"></div>
     `;
@@ -256,15 +259,15 @@ window.YouTubeModule = YouTubeModule;
 
     document.getElementById("yt-btn-connect").onclick = () => {
       window.YouTubeModule.connect();
-      logEl.textContent = "Login di browser. Setelah diarahkan ke halaman localhost, salin URL-nya lalu tekan 'Tempel URL/Token'.";
-    };
-
-    document.getElementById("yt-btn-token").onclick = () => {
-      const input = prompt("Tempel URL redirect (yang ada #access_token=...) di sini:");
+          document.getElementById("yt-btn-token").onclick = () => {
+      const input = prompt("Tempel URL redirect (yang ada #access_token=...");
       if (input && window.YouTubeModule.setTokenManual(input)) {
         logEl.textContent = "Token tersimpan! Akun YouTube siap dipakai.";
       } else {
         logEl.textContent = "Token tidak valid atau dibatalkan.";
+      }
+      refreshStatus();
+    };
       }
       refreshStatus();
     };
