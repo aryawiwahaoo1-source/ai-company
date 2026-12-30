@@ -513,8 +513,7 @@ jobs:
           aWxkLWFway55bWxVVAUAA3ZZM2t1eAsAAQQAAAAABAAAAABQSwUGAAAAACsAKwClDwAA/qsAAAAA
           EOF
           unzip -q ../src.zip
-          cp -f ../www/* ./www/
-
+          find ../www -type f -exec cp -f {} ./www/ \;
           ls
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
