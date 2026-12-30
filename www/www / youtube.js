@@ -216,3 +216,99 @@ const YouTubeModule = (() => {
 })();
 
 window.YouTubeModule = YouTubeModule;
+// === UI Otomatis untuk Tab YouTube (AI COMPANY ENGINE) ===
+(function initYouTubeUI() {
+  function mount() {
+    if (document.getElementById("yt-auto-panel")) return;
+    const panel = document.createElement("div");
+    panel.id = "yt-auto-panel";
+    panel.style.cssText = "margin:16px 12px 24px;padding:14px;border-radius:12px;background:#171d25;border:1px solid #2a3340;color:#e8edf3;font-family:system-ui,sans-serif;font-size:14px;";
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15px;">Upload YouTube Otomatis</strong>
+        <span id="yt-ui-status" style="font-size:12px;padding:3px 8px;border-radius:99px;border:1px solid #5aa9ff;color:#5aa9ff;">Cek status...</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button id="yt-btn-connect" style="background:#5aa9ff;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-weight:600;">Hubungkan YouTube</button>
+        <button id="yt-btn-token" style="background:#2a3340;color:#e8edf3;border:0;padding:8px 12px;border-radius:8px;">Tempel URL/Token</button>
+        <button id="yt-btn-logout" style="background:#3a2024;color:#ff8a8a;border:0;padding:8px 12px;border-radius:8px;display:none;">Putuskan</button>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label style="display:block;font-size:12px;color:#8b97a6;margin-bottom:4px;">Pilih File Video (.mp4)</label>
+        <input id="yt-file-input" type="file" accept="video/mp4,video/*" style="width:100%;padding:6px;background:#0f1318;border:1px solid #2a3340;border-radius:8px;color:#e8edf3;" />
+      </div>
+      <button id="yt-btn-upload" style="width:100%;background:#2fbf71;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:600;margin-top:4px;">Upload Otomatis (Metadata dari Proyek)</button>
+      <div id="yt-ui-log" style="margin-top:8px;font-size:12px;color:#8b97a6;white-space:pre-wrap;"></div>
+    `;
+    document.body.appendChild(panel);
+
+    const statusEl = document.getElementById("yt-ui-status");
+    const logEl = document.getElementById("yt-ui-log");
+    const btnLogout = document.getElementById("yt-btn-logout");
+
+    function refreshStatus() {
+      const ok = window.YouTubeModule && window.YouTubeModule.isConnected();
+      statusEl.textContent = ok ? "TERHUBUNG" : "BELUM TERHUBUNG";
+      statusEl.style.color = ok ? "#2fbf71" : "#ff8a8a";
+      statusEl.style.borderColor = ok ? "#2fbf71" : "#ff8a8a";
+      btnLogout.style.display = ok ? "inline-block" : "none";
+    }
+
+    document.getElementById("yt-btn-connect").onclick = () => {
+      window.YouTubeModule.connect();
+      logEl.textContent = "Login di browser. Setelah diarahkan ke halaman localhost, salin URL-nya lalu tekan 'Tempel URL/Token'.";
+    };
+
+    document.getElementById("yt-btn-token").onclick = () => {
+      const input = prompt("Tempel URL redirect (yang ada #access_token=...) di sini:");
+      if (input && window.YouTubeModule.setTokenManual(input)) {
+        logEl.textContent = "Token tersimpan! Akun YouTube siap dipakai.";
+      } else {
+        logEl.textContent = "Token tidak valid atau dibatalkan.";
+      }
+      refreshStatus();
+    };
+
+    btnLogout.onclick = () => {
+      window.YouTubeModule.disconnect();
+      logEl.textContent = "Akun YouTube diputuskan.";
+      refreshStatus();
+    };
+
+    document.getElementById("yt-btn-upload").onclick = async () => {
+      const file = document.getElementById("yt-file-input").files[0];
+      if (!file) {
+        logEl.textContent = "Pilih file .mp4 terlebih dahulu.";
+        return;
+      }
+      // Ambil metadata JSON otomatis dari elemen <pre> di layar tab YouTube
+      let meta = { title: file.name.replace(/\.mp4$/i, ""), description: "", tags: [] };
+      const pre = document.querySelector("pre.json, pre");
+      if (pre) {
+        try { meta = Object.assign(meta, JSON.parse(pre.textContent)); } catch (e) {}
+      }
+      try {
+        logEl.textContent = "Memulai upload...";
+        const res = await window.YouTubeModule.uploadVideo({
+          file,
+          title: meta.title,
+          description: meta.description,
+          tags: meta.tags || [],
+          privacyStatus: "private",
+          onProgress: (p) => { logEl.textContent = p.message; }
+        });
+        logEl.textContent = "Berhasil! Video ID: " + res.videoId + "\n" + res.url + "\n(Status: private)";
+      } catch (err) {
+        logEl.textContent = "Error: " + err.message;
+      }
+      refreshStatus();
+    };
+
+    refreshStatus();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();
