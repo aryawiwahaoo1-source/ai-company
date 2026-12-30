@@ -257,20 +257,21 @@ window.YouTubeModule = YouTubeModule;
       btnLogout.style.display = ok ? "inline-block" : "none";
     }
 
-    document.getElementById("yt-btn-connect").onclick = () => {
+        document.getElementById("yt-btn-connect").onclick = () => {
       window.YouTubeModule.connect();
-          document.getElementById("yt-btn-token").onclick = () => {
-      const input = prompt("Tempel URL redirect (yang ada #access_token=...");
+      logEl.textContent = "Login di browser. Setelah diarahkan ke halaman error, salin URL atau token ya29. lalu tempel di kolom di atas.";
+    };
+
+    document.getElementById("yt-btn-token").onclick = () => {
+      const input = (document.getElementById("yt-token-input").value || "").trim().replace(/\s+/g, "");
       if (input && window.YouTubeModule.setTokenManual(input)) {
         logEl.textContent = "Token tersimpan! Akun YouTube siap dipakai.";
       } else {
-        logEl.textContent = "Token tidak valid atau dibatalkan.";
+        logEl.textContent = "Tempel token di kolom teks dulu ya.";
       }
       refreshStatus();
     };
-      }
-      refreshStatus();
-    };
+
 
     btnLogout.onclick = () => {
       window.YouTubeModule.disconnect();
