@@ -1,0 +1,42 @@
+name: Render & Upload YouTube Otomatis
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_json:
+        description: "JSON metadata & adegan dari AI COMPANY ENGINE"
+        required: true
+        type: string
+  repository_dispatch:
+    types: [render-video]
+
+jobs:
+  render-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install FFmpeg & library Python (CPU-only)
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install numpy scipy pillow opencv-python google-api-python-client google-auth-oauthlib google-auth-httplib2
+
+      - name: Simpan payload JSON proyek
+        env:
+          PAYLOAD_INPUT: ${{ github.event.inputs.project_json || toJson(github.event.client_payload) }}
+        run: |
+          echo "$PAYLOAD_INPUT" > project_payload.json
+
+      - name: Render MP4 & Upload Publik ke YouTube
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python scripts/auto_render_upload.py
